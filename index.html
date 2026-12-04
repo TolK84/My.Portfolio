@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My.Portfolio — Анатолий</title>
+<meta name="description" content="Все мои проекты за все время: интерактивное портфолио.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">Портфолио</p>
+  <h1>Все мои проекты — <span class="accent">за все время</span></h1>
+  <p class="lead">Интерактивная лента: фильтруйте по направлению и технологиям, открывайте детали.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<nav class="controls">
+  <input id="search" type="search" placeholder="Поиск по проектам…" aria-label="Поиск">
+  <div id="filters" class="chips" role="group" aria-label="Фильтры"></div>
+  <button id="theme" aria-label="Сменить тему">◐</button>
+</nav>
+<main id="timeline" class="timeline"></main>
+<dialog id="modal"><article id="modal-body"></article><button class="close" id="close" aria-label="Закрыть">×</button></dialog>
+<footer><p>© <span id="year"></span> Анатолий · <a href="https://github.com/TolK84">GitHub</a></p></footer>
+<script src="data/projects.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
