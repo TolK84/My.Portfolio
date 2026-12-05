@@ -274,3 +274,50 @@ body.mode-hero .hero,body.mode-hero .dial,body.mode-hero .top{touch-action:none}
 .brand .rl.on{transform:none;opacity:1;filter:none}
 .brand .rl.outr{transform:translateX(calc(var(--d,1) * -70%));opacity:0;filter:blur(4px)}
 body.mode-all .brand{color:var(--ink)}
+
+/* ===== мобильная версия (десктоп не затрагивается) ===== */
+@media(max-width:860px){
+  .top{padding:10px 16px;align-items:flex-start;gap:10px}
+  .top nav{display:flex;gap:14px;font-size:12px;margin-top:2px}.top nav a{white-space:nowrap}
+  .brand{font-size:12px;flex-wrap:wrap;row-gap:2px;min-width:0}
+  .brand .role{font-size:12px;border-left:0;padding-left:0;margin:0;flex-basis:100%}
+  .slide,.slide.chap,.slide.intro{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-content:start;gap:10px;padding:64px 16px 106px}
+  .slide.intro{grid-template-rows:1fr;align-content:center}
+  .slide .txt,.slide .txt.wide{min-width:0;max-width:100%}
+  .slide h2{font-size:clamp(1.7rem,8vw,2.4rem);margin:10px 0 8px}.slide h2.long{font-size:clamp(1.5rem,7vw,2.1rem)}
+  .eyebrow{font-size:.62rem;padding:5px 11px}
+  .lead{font-size:.9rem;line-height:1.45;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  .subnav{margin-top:12px;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
+  .subnav button{height:32px;padding:0 12px;font-size:.78rem;white-space:nowrap;flex:0 0 auto}
+  .drumwrap{height:100%;min-height:150px}
+  .face .frame{max-width:100%}
+  .face .frame img{max-height:calc(var(--H,200px) - 32px)}
+  .face .ph{min-height:150px}.ph span{font-size:3rem}
+  .others{padding:18px 20px;min-height:0}.others li{font-size:1rem}
+  .story{font-size:.98rem;margin-bottom:18px;line-height:1.45}
+  .four{grid-template-columns:1fr 1fr;gap:12px}.four b{font-size:.92rem}.four span{font-size:.78rem}
+  .dial{height:92px}
+  .needle{height:56px}
+  .face .glow{inset:-26px;filter:blur(16px)}
+}
+@media(max-width:860px){
+  .subnav{flex-wrap:wrap;overflow:visible}
+  .needle{height:46px}
+  .dial{height:96px}
+}
+@media(max-width:860px){
+  .sec{padding:44px 0}.sec h2{margin-bottom:14px}
+  .area{padding:18px 0;gap:8px}
+  .hero{min-height:0}
+}
+/* главная занимает ровно видимую область (на телефоне 100vh больше экрана с адресной строкой) */
+body.mode-hero .hero{height:auto;min-height:0;bottom:0}
+@media(max-width:860px){
+  .slide{padding-top:54px}
+  .slide.chap{grid-template-rows:auto auto;align-content:start;gap:6px}
+  .drumwrap{height:clamp(190px,58vw,310px);min-height:0;align-self:start;margin-top:4px}
+  .lead{-webkit-line-clamp:4}
+  .subnav{margin-top:10px}
+}
+@media(max-width:860px){.brand [data-owner]{white-space:nowrap}.brand i{flex:0 0 auto}}
+@media(max-width:380px){.brand{font-size:10.5px;gap:7px}.brand .role{font-size:10.5px}.top{padding:10px 12px}.top nav{gap:10px;font-size:11px}}

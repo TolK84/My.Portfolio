@@ -153,7 +153,7 @@
   var pos = 0, target = 0, dragging = false;
   function setTarget(c) { target = c + NCH * Math.round((pos - c) / NCH); kick(); }
   function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = dial.clientWidth; H = dial.clientHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); draw(); }
-  var SUB = 20, raf = 0, STEPPX = innerWidth < 700 ? 190 : 340;
+  var SUB = 20, raf = 0, STEPPX = innerWidth < 700 ? 270 : 340, LBL = innerWidth < 700 ? 12 : 15;
   function draw() {
     var cx = W / 2;
     var gb = g.createLinearGradient(0, 0, 0, H); gb.addColorStop(0, "rgba(21,12,7,.55)"); gb.addColorStop(1, "rgba(21,12,7,.94)");
@@ -170,8 +170,8 @@
         if (act) { g.fillStyle = red; g.fillRect(x - .8, 22, 1.6, 38); }
         else { g.fillStyle = "rgba(0,0,0,.75)"; g.fillRect(x - 1.4, 22, 1.2, 38); g.fillStyle = gMaj; g.fillRect(x - .2, 22, 1.2, 38); }
         if (real) {
-          g.textAlign = "center"; g.font = "700 15px 'Segoe UI',sans-serif";
-          g.fillStyle = act ? red : "rgba(255,255,255,.82)"; g.fillText("0" + real + "  " + CATS[real - 1].toUpperCase(), x, H - 26);
+          g.textAlign = "center"; g.font = "700 " + LBL + "px 'Segoe UI',sans-serif";
+          g.fillStyle = act ? red : "rgba(255,255,255,.82)"; g.fillText("0" + real + "  " + CATS[real - 1].toUpperCase(), x, H - (LBL === 15 ? 26 : 16));
         }
       } else {
         var tall = mid ? 24 : five ? 18 : 12;
