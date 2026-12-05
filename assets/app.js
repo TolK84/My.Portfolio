@@ -93,9 +93,13 @@
   hero.addEventListener("pointerenter", function () { hover = true; });
   hero.addEventListener("pointerleave", function () { hover = false; hero.style.setProperty("--px", 0); hero.style.setProperty("--py", 0); });
   hero.addEventListener("pointermove", function (e) { var r = hero.getBoundingClientRect(); hero.style.setProperty("--px", ((e.clientX - r.left) / r.width - .5).toFixed(3)); hero.style.setProperty("--py", ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
-  var wg = { ax: 0, ay: 0, t: 0, fired: false };
+  var wg = { ax: 0, ay: 0, t: 0, fired: false, prev: 0 };
   function wheelDir(e) {
-    var n = Date.now(); if (n - wg.t > 180) { wg.ax = 0; wg.ay = 0; wg.fired = false; } wg.t = n;
+    var n = Date.now(), mag = Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY));
+    if (n - wg.t > 140) { wg.ax = 0; wg.ay = 0; wg.fired = false; }
+    // новый всплеск посреди инерции: сила события заметно выросла
+    if (wg.fired && n - last > 700 && mag >= 25 && mag > wg.prev * 1.35) { wg.ax = 0; wg.ay = 0; wg.fired = false; }
+    wg.t = n; wg.prev = mag;
     if (wg.fired) return null;
     wg.ax += e.deltaX; wg.ay += e.deltaY;
     if (Math.max(Math.abs(wg.ax), Math.abs(wg.ay)) < 40 || n - last < 450) return null;
@@ -104,13 +108,14 @@
   }
   function drumStep(d) { var c = seq[cur].c; if (!c) { if (d > 0) chapStep(1); return; } var j = Math.max(0, Math.min(CH[c].list.length - 1, pj[c] + d)); if (j !== pj[c]) go(firstOf[c] + j); }
   function chapStep(d) { var c = Math.max(0, Math.min(NCH - 1, seq[cur].c + d)); if (c !== seq[cur].c) go(firstOf[c]); }
-  hero.addEventListener("wheel", function (e) {
-    if (document.body.classList.contains("mode-all") || e.target.closest("#dial")) return;
+  document.addEventListener("wheel", function (e) {
+    if (document.body.classList.contains("mode-all") || document.querySelector("dialog[open]")) return;
     e.preventDefault(); var w = wheelDir(e); if (!w) return;
-    if (w.axis === "x") chapStep(w.dir); else drumStep(w.dir);
+    if (e.target.closest && e.target.closest("#dial")) chapStep(w.dir);
+    else if (w.axis === "x") chapStep(w.dir); else drumStep(w.dir);
   }, { passive: false });
   var sx = null, sy = null;
-  hero.addEventListener("pointerdown", function (e) { if (e.target.closest("#dial")) return; sx = e.clientX; sy = e.clientY; });
+  document.addEventListener("pointerdown", function (e) { if (document.body.classList.contains("mode-all") || e.target.closest("#dial") || e.target.closest("dialog") || e.target.closest("a,button,input")) return; sx = e.clientX; sy = e.clientY; });
   addEventListener("pointerup", function (e) {
     if (sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
     if (Math.abs(dy) > Math.abs(dx)) { if (Math.abs(dy) > 60) drumStep(dy < 0 ? 1 : -1); } else if (Math.abs(dx) > 60) chapStep(dx < 0 ? 1 : -1);
@@ -166,7 +171,6 @@
   });
   function endDrag(e) { if (dx0 === null) return; dragging = false; var was = moved; dx0 = null; if (!was) { var nn = Math.max(0, Math.min(NCH - 1, Math.round(pos + (e.clientX - W / 2) / STEPPX))); go(firstOf[nn]); } target = seq[cur].c; kick(); }
   dial.addEventListener("pointerup", endDrag); dial.addEventListener("pointercancel", endDrag);
-  dial.addEventListener("wheel", function (e) { e.preventDefault(); var w = wheelDir(e); if (w) chapStep(w.dir); }, { passive: false });
 
   // ---------- каталог ----------
   var state = { cat: "Все", q: "", tag: "" }, shown = [];

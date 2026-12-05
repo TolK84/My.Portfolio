@@ -244,3 +244,4 @@ body.mode-all .top nav a{opacity:.7}body.mode-all .top nav a.act,body.mode-all .
 .needle{left:50%;top:0;bottom:auto;width:0;height:66px;margin:0;background:none;box-shadow:none}
 .needle::before{content:"";position:absolute;top:3px;left:-9px;width:18px;height:13px;border:0;background:#ff4a3d;clip-path:polygon(0 0,100% 0,50% 100%)}
 .needle::after{content:"";position:absolute;top:24px;bottom:0;left:-1px;width:2px;border-radius:1px;background:linear-gradient(180deg,#ff4a3d,rgba(255,74,61,.15))}
+body.mode-hero .hero,body.mode-hero .dial,body.mode-hero .top{touch-action:none}
