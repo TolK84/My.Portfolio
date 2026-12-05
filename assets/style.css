@@ -321,3 +321,15 @@ body.mode-hero .hero{height:auto;min-height:0;bottom:0}
 }
 @media(max-width:860px){.brand [data-owner]{white-space:nowrap}.brand i{flex:0 0 auto}}
 @media(max-width:380px){.brand{font-size:10.5px;gap:7px}.brand .role{font-size:10.5px}.top{padding:10px 12px}.top nav{gap:10px;font-size:11px}}
+
+@media(max-width:860px){
+  .slide,.slide.chap{padding-top:50px;padding-bottom:100px}
+  .slide.chap{gap:2px}
+  .slide h2{margin:8px 0 6px}
+  .eyebrow{margin-top:0}
+  .lead{margin:0 0 8px}
+  .subnav{margin-top:8px}
+  .drumwrap{margin-top:0;height:clamp(210px,62vw,330px)}
+  .face{align-items:flex-start}
+  .face .frame{margin-top:4px}
+}
