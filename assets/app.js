@@ -15,7 +15,7 @@
   var owner = window.OWNER || "";
   document.querySelectorAll("[data-owner]").forEach(function (el) { el.textContent = owner || "Product Builder"; });
   document.title = owner ? owner + " — Product Builder" : "Портфолио";
-  document.querySelector(".brand").insertAdjacentHTML("beforeend", '<small class="role"></small>');
+  document.querySelector(".brand").insertAdjacentHTML("beforeend", '<small class="role empty"></small>');
   $("#year").textContent = new Date().getFullYear();
 
   // ---------- герой: главы, барабан проектов, ролик-хронограф ----------
@@ -26,78 +26,101 @@
     var oth = (window.OTHERS || {})[c]; if (oth) list.push({ title: "Другие проекты", summary: oth.text, details: oth.text, tags: [], isOther: true, items: oth.items || [] });
     CH.push({ cat: c, list: list });
   });
-  var NCH = CH.length, STEPDEG = 60;
+  var NCH = CH.length;
+  CH.forEach(function (ch, n) { if (!n) return; var L = ch.list.length; ch.L = L; ch.N = L > 1 ? L * Math.ceil(6 / L) : 1; ch.step = L > 1 ? 360 / ch.N : 0; });
   var ROLES = ["", "BI Analyst", "Automation Engineer", "Product Builder", "AI Engineer"];
   var slidesEl = $("#slides"), html = "";
   html += '<section class="slide intro"><div class="bg" style="background-image:url(assets/shots/bg-bi.webp)"></div><div class="shade"></div><div class="txt wide">' +
     '<p class="story">Начал с BI-аналитики: госструктуры, частный и аграрный сектор, аналитика с нуля и её оптимизация. Затем перешёл к автоматизации: от Make.com к self-hosted n8n, скриптам и полноценным приложениям. Сегодня беру продукт целиком: идея, разработка, деплой. Теперь добавил AI-инженерию: корпоративная база знаний и собственный ассистент.</p>' +
     '<div class="four"><div><b>BI Analyst</b><span>Power BI, Looker Studio, Apache Superset</span></div><div><b>Automation Engineer</b><span>Make.com, n8n, скрипты и приложения</span></div><div><b>Product Builder</b><span>От идеи до деплоя</span></div><div><b>AI Engineer</b><span>База знаний и собственный ассистент</span></div></div></div></section>';
+  function faceHtml(p, k, c) {
+    var s = p.shots && p.shots[0], at = ' data-k="' + k + '" style="--i:' + k + '"', w = '<div class="fwrap"><div class="glow"></div>', e = "</div></div>";
+    if (p.isOther) return '<div class="face"' + at + '>' + w + '<div class="frame"><div class="bar"><b></b><b></b><b></b></div><div class="others"><b>И другие проекты</b><ul>' + p.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></div>" + e;
+    if (s && s.bare) return '<div class="face"' + at + '>' + w + '<div class="frame bare"><img src="' + esc(s.src) + '" alt="' + esc(s.cap) + '"></div>' + e;
+    return '<div class="face"' + at + '>' + w + '<div class="frame"><div class="bar"><b></b><b></b><b></b></div>' + (s ? '<img src="' + esc(s.src) + '" alt="' + esc(s.cap) + '">' : '<div class="ph"><span>0' + c + "</span><em>Место под скриншот</em></div>") + "</div>" + e;
+  }
   for (var c = 1; c < NCH; c++) {
-    var ch = CH[c], p0 = ch.list[0];
+    var ch = CH[c], p0 = ch.list[0], faces = "";
+    for (var k = 0; k < ch.N; k++) faces += faceHtml(ch.list[k % ch.L], k, c);
     html += '<section class="slide chap" data-c="' + c + '"><div class="bg" style="background-image:url(' + esc((p0.shots && p0.shots[0].src) || "assets/shots/bg-bi.webp") + ')"></div><div class="shade"></div>' +
       '<div class="txt"><span class="eyebrow">0' + c + " · " + esc(ch.cat) + '</span><div class="swap"><h2 class="pt"></h2><p class="lead pd"></p></div>' +
-      (ch.list.length > 1 ? '<div class="subnav">' + ch.list.map(function (p, k) { return '<button data-pj="' + k + '">' + esc(p.title) + "</button>"; }).join("") + "</div>" : "") + "</div>" +
-      '<div class="drumwrap"><div class="drum">' + ch.list.map(function (p, k) {
-        var s = p.shots && p.shots[0];
-        if (p.isOther) return '<div class="face" style="--i:' + k + '"><div class="frame"><div class="bar"><b></b><b></b><b></b></div><div class="others"><b>И другие проекты</b><ul>' + p.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></div></div>";
-        if (s && s.bare) return '<div class="face" style="--i:' + k + '"><div class="frame bare"><img src="' + esc(s.src) + '" alt="' + esc(s.cap) + '"></div></div>';
-        return '<div class="face" style="--i:' + k + '"><div class="frame"><div class="bar"><b></b><b></b><b></b></div>' + (s ? '<img src="' + esc(s.src) + '" alt="' + esc(s.cap) + '">' : '<div class="ph"><span>0' + c + "</span><em>Место под скриншот</em></div>") + "</div></div>";
-      }).join("") + "</div></div></section>";
+      (ch.L > 1 ? '<div class="subnav">' + ch.list.map(function (p, n) { return '<button data-pj="' + n + '">' + esc(p.title) + "</button>"; }).join("") + "</div>" : "") + "</div>" +
+      '<div class="drumwrap"><div class="drum">' + faces + "</div></div></section>";
   }
   slidesEl.innerHTML = html;
   var sl = slidesEl.querySelectorAll(".slide");
   slidesEl.querySelectorAll(".face img").forEach(function (im) { function chk() { if (im.naturalHeight / im.naturalWidth > 1.2) im.closest(".face").classList.add("phone"); } im.complete ? chk() : im.addEventListener("load", chk); });
 
-  function sizeDrum() { var w = slidesEl.querySelector(".drumwrap"); if (!w) return; var h = w.clientHeight || 480; document.documentElement.style.setProperty("--R", (h / 2 / Math.tan(STEPDEG / 2 * Math.PI / 180)) + "px"); document.documentElement.style.setProperty("--H", h + "px"); }
+  function glowColor(im) {
+    try {
+      var cv2 = document.createElement("canvas"), n = 28; cv2.width = cv2.height = n; var x = cv2.getContext("2d"); x.drawImage(im, 0, 0, n, n);
+      var d = x.getImageData(0, 0, n, n).data, R = 0, G = 0, B = 0, W = 0;
+      for (var i = 0; i < d.length; i += 4) { var r = d[i], g2 = d[i + 1], b = d[i + 2], al = d[i + 3] / 255, mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), sat = mx ? (mx - mn) / mx : 0, lum = (r + g2 + b) / 765, w = al * (.15 + sat * 2) * (lum > .08 && lum < .95 ? 1 : .2); R += r * w; G += g2 * w; B += b * w; W += w; }
+      if (!W) return null; R /= W; G /= W; B /= W;
+      // оттенок из картинки; насыщенность и яркость поднимаем до неона (HSL)
+      var mx = Math.max(R, G, B) / 255, mn = Math.min(R, G, B) / 255, dl = mx - mn, h = 30, s0 = mx ? dl / mx : 0;
+      if (dl > .04) { var rr = R / 255, gg = G / 255, bb = B / 255; h = mx === rr ? 60 * (((gg - bb) / dl) % 6) : mx === gg ? 60 * ((bb - rr) / dl + 2) : 60 * ((rr - gg) / dl + 4); if (h < 0) h += 360; }
+      return "hsl(" + Math.round(h) + "," + Math.round(Math.max(70, Math.min(100, s0 * 160 + 40))) + "%,58%)";
+    } catch (err) { return null; }
+  }
+  slidesEl.querySelectorAll(".face").forEach(function (f) {
+    var im = f.querySelector("img"), wrap = f.querySelector(".fwrap"); if (!im) return;
+    function paint() { var col = glowColor(im); if (col) wrap.style.setProperty("--glow", col); }
+    im.complete && im.naturalWidth ? paint() : im.addEventListener("load", paint);
+  });
+  function sizeDrum() {
+    var w = slidesEl.querySelector(".drumwrap"); if (!w) return; var h = w.clientHeight || 480;
+    document.documentElement.style.setProperty("--H", h + "px");
+    slidesEl.querySelectorAll(".chap").forEach(function (sec) {
+      var ch = CH[+sec.dataset.c], d = sec.querySelector(".drum");
+      d.style.setProperty("--R", (ch.N > 1 ? h / 2 / Math.tan(ch.step / 2 * Math.PI / 180) : 0) + "px"); d.style.setProperty("--stepn", ch.step + "deg");
+    });
+  }
   sizeDrum(); addEventListener("resize", sizeDrum);
-  var seq = [{ c: 0, j: 0 }];
-  for (var cc = 1; cc < NCH; cc++) for (var jj = 0; jj < CH[cc].list.length; jj++) seq.push({ c: cc, j: jj });
-  var cur = 0, last = 0, DUR = 9000, hover = false, tm, timer = $("#timer"), hero = $("#top"), pj = {};
-  for (var q = 1; q < NCH; q++) pj[q] = 0;
+  var hero = $("#top"), curC = 0, shownC = 0, last = 0, idx = {};
+  for (var q = 1; q < NCH; q++) idx[q] = 0;
+  var mod = function (a, n) { return ((a % n) + n) % n; };
 
-  function fillText(c, j) {
-    var sec = sl[c], p = CH[c].list[j], sw = sec.querySelector(".swap");
+  // показать проект c главы c по накопленному индексу барабана (idx не обнуляется: вращение непрерывное и по кругу)
+  function showProj(c, instant) {
+    var ch = CH[c], sec = sl[c], i = idx[c], j = mod(i, ch.L), p = ch.list[j], sw = sec.querySelector(".swap"), drum = sec.querySelector(".drum");
     sw.classList.add("out");
-    setTimeout(function () { var pt = sw.querySelector(".pt"); pt.innerHTML = titleHtml(p.title); pt.classList.toggle("long", Math.max.apply(null, p.title.split(" ").map(function (w) { return w.length; })) > 9); sw.querySelector(".pd").textContent = p.summary; sw.classList.remove("out"); }, sw.dataset.ready ? 260 : 0);
+    setTimeout(function () { var pt = sw.querySelector(".pt"); pt.innerHTML = titleHtml(p.title); pt.classList.toggle("long", Math.max.apply(null, p.title.split(" ").map(function (w) { return w.length; })) > 9); sw.querySelector(".pd").textContent = p.summary; sw.classList.remove("out"); }, sw.dataset.ready && !instant ? 260 : 0);
     sw.dataset.ready = 1;
-    sec.querySelectorAll(".subnav button").forEach(function (b, k) { b.classList.toggle("on", k === j); });
-    sec.querySelectorAll(".face").forEach(function (f, k) { var d = Math.abs(k - j); f.style.opacity = d === 0 ? 1 : 0; f.style.pointerEvents = d ? "none" : ""; });
-    sec.querySelector(".drum").style.setProperty("--rot", j * STEPDEG + "deg");
+    sec.querySelectorAll(".subnav button").forEach(function (b, n) { b.classList.toggle("on", n === j); });
+    sec.querySelectorAll(".face").forEach(function (f) { var on = mod(+f.dataset.k - i, ch.N) === 0; f.style.opacity = on ? 1 : 0; f.style.pointerEvents = on ? "" : "none"; });
+    if (instant) { drum.style.transition = "none"; drum.style.setProperty("--rot", i * ch.step + "deg"); void drum.offsetWidth; drum.style.transition = ""; }
+    else drum.style.setProperty("--rot", i * ch.step + "deg");
   }
-  for (var z = 1; z < NCH; z++) fillText(z, 0);
-  function arm() { timer.classList.remove("run"); }
-  var shownC = 0;
-  function go(n) {
-    if (n === cur || n < 0 || n >= seq.length) return;
-    var t = seq[n], fwd = n > cur || (cur === seq.length - 1 && n === 0);
-    if (t.c !== shownC) {
-      sl[shownC].classList.remove("on"); sl[shownC].classList.toggle("out", fwd);
-      sl[t.c].classList.remove("out"); sl[t.c].style.setProperty("--in", fwd ? "14%" : "-14%"); void sl[t.c].offsetWidth; sl[t.c].classList.add("on");
-      shownC = t.c;
+  function goP(c, delta) { if (CH[c].L < 2) return; idx[c] += delta; last = Date.now(); showProj(c); }
+  function goC(c, dir) {
+    if (c === curC) return; var fwd = dir > 0, from = sl[shownC], to = sl[c];
+    from.classList.remove("on"); from.style.setProperty("--in", fwd ? "-32%" : "32%");      // уходит в сторону движения линейки
+    to.classList.remove("on"); to.style.setProperty("--in", fwd ? "32%" : "-32%"); void to.offsetWidth; to.classList.add("on");   // приходит с противоположной стороны
+    if (c) { idx[c] = 0; showProj(c, true); }
+    shownC = curC = c; last = Date.now(); setRole(dir); setTarget(c);
+  }
+  function setRole(dir) {
+    document.body.classList.toggle("on-intro", curC === 0);
+    var host = document.querySelector(".brand .role"), text = ROLES[curC], old = host.querySelector(".rl.on"), d = dir > 0 ? 1 : -1;
+    if (old && old.textContent === text) return; if (!old && !text) return;
+    if (old) { old.classList.remove("on"); old.classList.add("outr"); old.style.setProperty("--d", d); setTimeout(function () { old.remove(); if (!host.querySelector(".rl.on")) host.classList.add("empty"); }, 650); }
+    if (text) {
+      var nw = document.createElement("span"); nw.className = "rl in"; nw.textContent = text; nw.style.setProperty("--d", d);
+      host.classList.remove("empty"); host.appendChild(nw); void nw.offsetWidth; nw.classList.remove("in"); nw.classList.add("on");
     }
-    if (t.c) { pj[t.c] = t.j; fillText(t.c, t.j); }
-    cur = n; last = Date.now(); setRole(); setTarget(t.c); arm();
   }
-  function setRole() {
-    document.body.classList.toggle("on-intro", seq[cur].c === 0);
-    var rl = document.querySelector(".brand .role"), rt = ROLES[seq[cur].c];
-    if (rl && rl.textContent !== rt) { rl.style.opacity = 0; setTimeout(function () { rl.textContent = rt; rl.style.opacity = ""; }, 200); }
-  }
-  var firstOf = []; seq.forEach(function (s, k) { if (firstOf[s.c] === undefined) firstOf[s.c] = k; });
   sl[0].classList.add("on"); document.body.classList.add("on-intro");
-  arm();
   hero.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pj]"); if (!b) return;
-    var c = +b.closest(".slide").dataset.c; go(firstOf[c] + +b.dataset.pj);
+    var c = +b.closest(".slide").dataset.c, L = CH[c].L, d = mod(+b.dataset.pj - mod(idx[c], L), L); if (d > L / 2) d -= L; if (d) goP(c, d);
   });
-  hero.addEventListener("pointerenter", function () { hover = true; });
-  hero.addEventListener("pointerleave", function () { hover = false; hero.style.setProperty("--px", 0); hero.style.setProperty("--py", 0); });
+  hero.addEventListener("pointerleave", function () { hero.style.setProperty("--px", 0); hero.style.setProperty("--py", 0); });
   hero.addEventListener("pointermove", function (e) { var r = hero.getBoundingClientRect(); hero.style.setProperty("--px", ((e.clientX - r.left) / r.width - .5).toFixed(3)); hero.style.setProperty("--py", ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
   var wg = { ax: 0, ay: 0, t: 0, fired: false, prev: 0 };
   function wheelDir(e) {
     var n = Date.now(), mag = Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY));
     if (n - wg.t > 140) { wg.ax = 0; wg.ay = 0; wg.fired = false; }
-    // новый всплеск посреди инерции: сила события заметно выросла
     if (wg.fired && n - last > 700 && mag >= 25 && mag > wg.prev * 1.35) { wg.ax = 0; wg.ay = 0; wg.fired = false; }
     wg.t = n; wg.prev = mag;
     if (wg.fired) return null;
@@ -106,8 +129,8 @@
     wg.fired = true;
     return Math.abs(wg.ax) > Math.abs(wg.ay) ? { axis: "x", dir: wg.ax > 0 ? 1 : -1 } : { axis: "y", dir: wg.ay > 0 ? 1 : -1 };
   }
-  function drumStep(d) { var c = seq[cur].c; if (!c) { if (d > 0) chapStep(1); return; } var j = Math.max(0, Math.min(CH[c].list.length - 1, pj[c] + d)); if (j !== pj[c]) go(firstOf[c] + j); }
-  function chapStep(d) { var c = Math.max(0, Math.min(NCH - 1, seq[cur].c + d)); if (c !== seq[cur].c) go(firstOf[c]); }
+  function chapStep(d) { goC(mod(curC + d, NCH), d); }
+  function drumStep(d) { if (!curC) { chapStep(d > 0 ? 1 : -1); return; } goP(curC, d); }
   document.addEventListener("wheel", function (e) {
     if (document.body.classList.contains("mode-all") || document.querySelector("dialog[open]")) return;
     e.preventDefault(); var w = wheelDir(e); if (!w) return;
@@ -125,10 +148,10 @@
     if (e.key === "ArrowDown") drumStep(1); if (e.key === "ArrowUp") drumStep(-1); if (e.key === "ArrowRight") chapStep(1); if (e.key === "ArrowLeft") chapStep(-1);
   });
 
-  // ---------- металлический ролик-хронограф (canvas) ----------
+  // ---------- хронограф (canvas): без границ, по кругу ----------
   var cv = $("#roll"), g = cv.getContext("2d"), dial = $("#dial"), W = 0, H = 0, DPR = 1;
   var pos = 0, target = 0, dragging = false;
-  function setTarget(c) { target = c; kick(); }
+  function setTarget(c) { target = c + NCH * Math.round((pos - c) / NCH); kick(); }
   function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = dial.clientWidth; H = dial.clientHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); draw(); }
   var SUB = 20, raf = 0, STEPPX = innerWidth < 700 ? 190 : 340;
   function draw() {
@@ -136,40 +159,48 @@
     var gb = g.createLinearGradient(0, 0, 0, H); gb.addColorStop(0, "rgba(21,12,7,.55)"); gb.addColorStop(1, "rgba(21,12,7,.94)");
     g.clearRect(0, 0, W, H); g.fillStyle = gb; g.fillRect(0, 0, W, H);
     var lo = Math.floor(pos - cx / STEPPX) - 1, hi = Math.ceil(pos + cx / STEPPX) + 1;
+    function vg(y0, y1, a1, a0) { var q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, "rgba(255,244,230," + a1 + ")"); q.addColorStop(1, "rgba(255,244,230," + a0 + ")"); return q; }
+    var gMaj = vg(22, 60, .95, .35), gMid = vg(32, 56, .8, .3), gFive = vg(32, 50, .6, .22), gMin = vg(32, 44, .42, .14);
     for (var c = lo; c <= hi; c++) for (var m = 0; m < SUB; m++) {
       var u = c + m / SUB, x = cx + (u - pos) * STEPPX;
-      if (u < -6 / SUB * 0 - 0.3 && false) continue;
       if (x < -4 || x > W + 4) continue;
-      var major = m === 0 && c >= 0 && c < NCH, mid = m === SUB / 2, five = m % 5 === 0;
-      if (major) {
-        var act = Math.abs(c - pos) < .5, red = "#ff4a3d";
-        g.fillStyle = act ? red : "rgba(255,255,255,.85)"; g.fillRect(x - 1, 22, 2, 38);
-        if (c) {
+      var mid = m === SUB / 2, five = m % 5 === 0;
+      if (m === 0) {
+        var real = mod(c, NCH), act = Math.abs(c - pos) < .5, red = "#ff4a3d";
+        if (act) { g.fillStyle = red; g.fillRect(x - .8, 22, 1.6, 38); }
+        else { g.fillStyle = "rgba(0,0,0,.75)"; g.fillRect(x - 1.4, 22, 1.2, 38); g.fillStyle = gMaj; g.fillRect(x - .2, 22, 1.2, 38); }
+        if (real) {
           g.textAlign = "center"; g.font = "700 15px 'Segoe UI',sans-serif";
-          g.fillStyle = act ? red : "rgba(255,255,255,.82)"; g.fillText("0" + c + "  " + CATS[c - 1].toUpperCase(), x, H - 26);
+          g.fillStyle = act ? red : "rgba(255,255,255,.82)"; g.fillText("0" + real + "  " + CATS[real - 1].toUpperCase(), x, H - 26);
         }
       } else {
         var tall = mid ? 24 : five ? 18 : 12;
-        g.fillStyle = "rgba(255,255,255," + (mid ? .75 : five ? .55 : .35) + ")"; g.fillRect(x - .5, 32, 1, tall);
+        g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(x - 1, 32, 1, tall);                       // тень внутри выемки
+        g.fillStyle = mid ? gMid : five ? gFive : gMin; g.fillRect(x, 32, .9, tall);           // блик на нижней грани
       }
     }
-    // плавное затухание по краям
     var ge = g.createLinearGradient(0, 0, W, 0); ge.addColorStop(0, "rgba(21,12,7,1)"); ge.addColorStop(.06, "rgba(21,12,7,0)"); ge.addColorStop(.94, "rgba(21,12,7,0)"); ge.addColorStop(1, "rgba(21,12,7,1)");
     g.fillStyle = ge; g.fillRect(0, 0, W, H);
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
   function tick() {
-    raf = 0; if (!dragging) { var d = target - pos; if (Math.abs(d) < .0008) pos = target; else { pos += d * .12; } }
+    raf = 0;
+    if (!dragging) { var d = target - pos; if (Math.abs(d) < .0008) { pos = target = mod(target, NCH); } else { pos += d * .12; } }
     draw(); if (dragging || pos !== target) raf = requestAnimationFrame(tick);
   }
   addEventListener("resize", resize); resize();
-  var dx0 = null, p0 = 0, moved = false, PX = function () { return STEPPX; };
-  dial.addEventListener("pointerdown", function (e) { dx0 = e.clientX; p0 = pos; moved = false; dragging = true; dial.setPointerCapture(e.pointerId); kick(); });
+  var dx0 = null, p0 = 0, moved = false, lastR = 0;
+  dial.addEventListener("pointerdown", function (e) { dx0 = e.clientX; p0 = pos; lastR = Math.round(pos); moved = false; dragging = true; dial.setPointerCapture(e.pointerId); kick(); });
   dial.addEventListener("pointermove", function (e) {
     if (dx0 === null) return; var dx = e.clientX - dx0; if (Math.abs(dx) > 4) moved = true; if (!moved) return;
-    pos = Math.max(0, Math.min(NCH - 1, p0 - dx / PX())); var n = Math.round(pos); if (n !== seq[cur].c) go(firstOf[n]);
+    pos = p0 - dx / STEPPX; var r = Math.round(pos);
+    if (r !== lastR) { var dir = r > lastR ? 1 : -1; lastR = r; goC(mod(r, NCH), dir); }
   });
-  function endDrag(e) { if (dx0 === null) return; dragging = false; var was = moved; dx0 = null; if (!was) { var nn = Math.max(0, Math.min(NCH - 1, Math.round(pos + (e.clientX - W / 2) / STEPPX))); go(firstOf[nn]); } target = seq[cur].c; kick(); }
+  function endDrag(e) {
+    if (dx0 === null) return; dragging = false; var was = moved; dx0 = null;
+    if (!was) { var r0 = Math.round(pos), nn = Math.round(pos + (e.clientX - W / 2) / STEPPX); if (nn !== r0) goC(mod(nn, NCH), nn > r0 ? 1 : -1); }
+    setTarget(curC);
+  }
   dial.addEventListener("pointerup", endDrag); dial.addEventListener("pointercancel", endDrag);
 
   // ---------- каталог ----------
@@ -220,7 +251,7 @@
   var ct = window.CONTACTS || [];
   if (ct.length) $("#contacts").innerHTML = ct.map(function (c) { return '<a class="btn main" href="' + esc(c.href) + '" target="_blank" rel="noopener">' + esc(c.label) + " ↗</a>"; }).join("");
   else { $("#contact").hidden = true; }
-  var hm = location.hash.match(/^#c([0-9])p([0-9]+)$/); if (hm) { var tc = +hm[1], tj = +hm[2]; go(tc ? firstOf[tc] + tj : 0); pos = target; draw(); }
+  var hm = location.hash.match(/^#c([0-9])p([0-9]+)$/); if (hm) { var tc = +hm[1], tj = +hm[2]; if (tc) { goC(tc, 1); idx[tc] = tj; showProj(tc, true); } pos = target; draw(); }
   var om = location.hash.match(/^#open-(.+)$/); if (om) { var pp = P.filter(function (x) { return x.id === om[1]; })[0]; if (pp) openModal(pp); }
   function setMode() {
     var all = /^#all/.test(location.hash);

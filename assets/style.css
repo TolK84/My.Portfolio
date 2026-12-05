@@ -245,3 +245,32 @@ body.mode-all .top nav a{opacity:.7}body.mode-all .top nav a.act,body.mode-all .
 .needle::before{content:"";position:absolute;top:3px;left:-9px;width:18px;height:13px;border:0;background:#ff4a3d;clip-path:polygon(0 0,100% 0,50% 100%)}
 .needle::after{content:"";position:absolute;top:24px;bottom:0;left:-1px;width:2px;border-radius:1px;background:linear-gradient(180deg,#ff4a3d,rgba(255,74,61,.15))}
 body.mode-hero .hero,body.mode-hero .dial,body.mode-hero .top{touch-action:none}
+
+/* кольцевой барабан: радиус и шаг задаются на каждом .drum */
+.drum{transform:translateZ(calc(var(--R,0px) * -1)) rotateX(var(--rot,0deg))}
+.face{transform:rotateX(calc(var(--i) * var(--stepn,0deg) * -1)) translateZ(var(--R,0px))}
+@media(max-width:860px){.face{transform:rotateX(calc(var(--i) * var(--stepn,0deg) * -1)) translateZ(var(--R,0px))}}
+/* смена глав: заметный сдвиг в сторону линейки */
+.slide{transform:translateX(var(--in,32%))}
+.slide.on{transform:none}
+
+/* неоновое свечение за скрином: сильнее у середин сторон, к углам затухает (лёгкий ромб) */
+.face .fwrap{position:relative;display:flex;max-width:100%;--glow:#f0a43a}
+.face .glow{position:absolute;inset:-70px;z-index:-1;pointer-events:none;opacity:.38;filter:blur(30px);
+  background:
+    radial-gradient(48% 34% at 50% 0%,var(--glow),transparent 72%),
+    radial-gradient(48% 34% at 50% 100%,var(--glow),transparent 72%),
+    radial-gradient(30% 50% at 0% 50%,var(--glow),transparent 72%),
+    radial-gradient(30% 50% at 100% 50%,var(--glow),transparent 72%)}
+.face.phone .glow{inset:-50px}
+@media(max-width:860px){.face .glow{inset:-40px;filter:blur(20px)}}
+
+/* шапка: тот же шрифт, размер и цвет, что у подписей хронографа */
+.brand{font-family:'Segoe UI',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:0;color:rgba(255,255,255,.82)}
+.brand .role{display:inline-grid;overflow:hidden;margin-left:2px;padding-left:12px;border-left:1px solid rgba(255,255,255,.3);font-size:15px;font-weight:700;letter-spacing:0;text-transform:uppercase;color:#ff4a3d;opacity:1;transition:none}
+.brand .role.empty{display:none}
+.brand .rl{grid-area:1/1;white-space:nowrap;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s}
+.brand .rl.in{transform:translateX(calc(var(--d,1) * 70%));opacity:0;filter:blur(4px)}
+.brand .rl.on{transform:none;opacity:1;filter:none}
+.brand .rl.outr{transform:translateX(calc(var(--d,1) * -70%));opacity:0;filter:blur(4px)}
+body.mode-all .brand{color:var(--ink)}
