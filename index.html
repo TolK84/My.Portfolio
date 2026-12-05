@@ -1,27 +1,66 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My.Portfolio — Анатолий</title>
-<meta name="description" content="Все мои проекты за все время: интерактивное портфолио.">
+<title>Anatoliy Karpetchenko — Product Builder</title>
+<meta name="description" content="Anatoliy Karpetchenko: Product Builder. BI-аналитика, автоматизация, фулл-стек разработка и AI-инженерия.">
+<meta name="theme-color" content="#160d08">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
-<header class="hero">
-  <p class="eyebrow">Портфолио</p>
-  <h1>Все мои проекты — <span class="accent">за все время</span></h1>
-  <p class="lead">Интерактивная лента: фильтруйте по направлению и технологиям, открывайте детали.</p>
-  <div class="stats" id="stats"></div>
+<body class="mode-hero">
+<header class="top">
+  <a class="brand" href="#top"><i></i><span data-owner></span></a>
+  <nav><a href="#top" data-mode="hero">Портфолио</a><a href="#all" data-mode="all">Все проекты</a></nav>
 </header>
-<nav class="controls">
-  <input id="search" type="search" placeholder="Поиск по проектам…" aria-label="Поиск">
-  <div id="filters" class="chips" role="group" aria-label="Фильтры"></div>
-  <button id="theme" aria-label="Сменить тему">◐</button>
-</nav>
-<main id="timeline" class="timeline"></main>
-<dialog id="modal"><article id="modal-body"></article><button class="close" id="close" aria-label="Закрыть">×</button></dialog>
-<footer><p>© <span id="year"></span> Анатолий · <a href="https://github.com/TolK84">GitHub</a></p></footer>
+
+<section class="hero" id="top" aria-label="Проекты">
+  <div class="slides" id="slides"></div>
+  <a class="scroll" href="#projects">Все проекты ↓</a>
+</section>
+
+<div id="all">
+<section class="sec" id="areas"><div class="wrap"><h2>Направления</h2><div id="areas-list"></div></div></section>
+
+<section class="sec alt" id="projects">
+  <div class="wrap">
+    <h2>Все проекты</h2>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Поиск…" aria-label="Поиск">
+    </div>
+    <div id="filters" class="chips" role="group" aria-label="Направления"></div>
+    <div id="list" class="grid"></div>
+    <p class="empty" id="empty" hidden>Ничего не найдено.</p>
+  </div>
+</section>
+
+<section class="sec alt" id="stack">
+  <div class="wrap">
+    <h2>Технологии</h2>
+    <div class="cloud" id="cloud"></div>
+  </div>
+</section>
+
+<section class="sec" id="contact">
+  <div class="wrap center">
+    <h2>Обсудим ваш проект</h2>
+    <div class="contacts" id="contacts"></div>
+  </div>
+</section>
+
+</div>
+<footer><p>© <span id="year"></span> <span data-owner></span></p></footer>
+
+<div class="dial" id="dial" aria-label="Хронограф: перематывайте главы">
+  <div class="timer"><i id="timer"></i></div>
+  <div class="needle"></div>
+  <canvas id="roll"></canvas>
+</div>
+<dialog id="modal">
+  <article id="modal-body"></article>
+  <button class="close" id="close" aria-label="Закрыть">×</button>
+</dialog>
 <script src="data/projects.js"></script>
 <script src="assets/app.js"></script>
 </body>
