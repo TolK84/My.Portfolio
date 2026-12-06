@@ -377,3 +377,6 @@ body.pl-active .timer i{transition:width .1s linear;box-shadow:0 0 8px rgba(255,
 .player button:hover{opacity:1}
 .player svg{width:18px;height:18px}
 @media(max-width:860px){.player button{width:24px;height:24px}.player svg{width:16px;height:16px}}
+.topr{gap:56px}.player{order:-1}.top nav{gap:16px}
+@media(max-width:860px){.topr{gap:22px}.top nav{gap:12px}}
+@media(max-width:380px){.top nav{gap:10px}}
