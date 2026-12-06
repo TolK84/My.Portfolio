@@ -31,7 +31,7 @@
   var ROLES = ["", "BI Analyst", "Automation Engineer", "Product Builder", "AI Engineer"];
   var slidesEl = $("#slides"), html = "";
   html += '<section class="slide intro"><div class="bg" style="background-image:url(assets/shots/bg-bi.webp)"></div><div class="shade"></div><div class="txt wide">' +
-    '<p class="story">Начал с BI-аналитики: госструктуры, частный и аграрный сектор, аналитика с нуля и её оптимизация. Затем перешёл к автоматизации: от Make.com к self-hosted n8n, скриптам и полноценным приложениям. Сегодня беру продукт целиком: идея, разработка, деплой. Теперь добавил AI-инженерию: корпоративная база знаний и собственный ассистент.</p>' +
+    '<p class="story">Начал с BI-аналитики: строил аналитику с нуля и оптимизировал её. Проекты в частном, государственном и аграрном секторах. Затем перешёл к автоматизации: от Make.com к self-hosted n8n, скриптам и полноценным приложениям. Сегодня беру продукт целиком: идея, разработка, деплой. Теперь добавил AI-инженерию: корпоративная база знаний и собственный ассистент.</p>' +
     '<div class="four"><div><b>BI Analyst</b><span>Power BI, Looker Studio, Apache Superset</span></div><div><b>Automation Engineer</b><span>Make.com, n8n, скрипты и приложения</span></div><div><b>Product Builder</b><span>От идеи до деплоя</span></div><div><b>AI Engineer</b><span>База знаний и собственный ассистент</span></div></div></div></section>';
   function faceHtml(p, k, c) {
     var s = p.shots && p.shots[0], at = ' data-k="' + k + '" style="--i:' + k + '"', w = '<div class="fwrap"><div class="glow"></div>', e = "</div></div>";
