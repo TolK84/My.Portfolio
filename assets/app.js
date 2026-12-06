@@ -206,7 +206,7 @@
   // ---------- автопроигрыш: интро, затем проекты по порядку до конца ----------
   var steps = [{ c: 0, j: 0 }];
   for (var cc = 1; cc < NCH; cc++) for (var jj = 0; jj < CH[cc].L; jj++) steps.push({ c: cc, j: jj });
-  function dwell(s) { var n = s.c ? CH[s.c].list[s.j].summary.length : sl[0].querySelector(".story").textContent.length; return Math.max(6000, 3000 + n * 40); }
+  function dwell(s) { var n = s.c ? CH[s.c].list[s.j].summary.length : sl[0].querySelector(".story").textContent.length; return Math.max(4000, 2000 + n * 27); }
   var play = { on: false, paused: false, si: 0, el: 0, dur: 0, t0: 0, iv: 0, wl: null }, btnP = $("#pl-toggle"), tl = $("#timer");
   function here() { var c = curC, j = c ? mod(idx[c], CH[c].L) : 0; for (var i = 0; i < steps.length; i++) if (steps[i].c === c && steps[i].j === j) return i; return 0; }
   function begin(si) { play.si = si; play.el = 0; play.dur = dwell(steps[si]); tl.style.width = "0%"; }

@@ -373,3 +373,7 @@ body.pl-active .timer i{transition:width .1s linear;box-shadow:0 0 8px rgba(255,
 .story p:last-child{margin-bottom:0}
 .story{font-size:clamp(1.05rem,1.55vw,1.35rem);line-height:1.38;margin-bottom:30px}
 @media(max-width:860px){.story{font-size:.95rem;margin-bottom:16px}.story p{margin-bottom:.7em}}
+.player button,.player button:hover{border:0;background:none;border-radius:0;width:26px;height:26px;opacity:.8}
+.player button:hover{opacity:1}
+.player svg{width:18px;height:18px}
+@media(max-width:860px){.player button{width:24px;height:24px}.player svg{width:16px;height:16px}}
