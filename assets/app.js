@@ -85,7 +85,7 @@
   function showProj(c, instant) {
     var ch = CH[c], sec = sl[c], i = idx[c], j = mod(i, ch.L), p = ch.list[j], sw = sec.querySelector(".swap"), drum = sec.querySelector(".drum");
     sw.classList.add("out");
-    setTimeout(function () { var pt = sw.querySelector(".pt"); pt.innerHTML = titleHtml(p.title); pt.classList.toggle("long", Math.max.apply(null, p.title.split(" ").map(function (w) { return w.length; })) > 9); sw.querySelector(".pd").textContent = p.summary; sw.classList.remove("out"); }, sw.dataset.ready && !instant ? 260 : 0);
+    setTimeout(function () { var pt = sw.querySelector(".pt"); pt.innerHTML = titleHtml(p.title); pt.classList.toggle("long", Math.max.apply(null, p.title.split(" ").map(function (w) { return w.length; })) > 8); sw.querySelector(".pd").textContent = p.summary; sw.classList.remove("out"); }, sw.dataset.ready && !instant ? 260 : 0);
     sw.dataset.ready = 1;
     sec.querySelectorAll(".subnav button").forEach(function (b, n) { b.classList.toggle("on", n === j); });
     sec.querySelectorAll(".face").forEach(function (f) { var on = mod(+f.dataset.k - i, ch.N) === 0; f.style.opacity = on ? 1 : 0; f.style.pointerEvents = on ? "" : "none"; });

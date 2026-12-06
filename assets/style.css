@@ -233,7 +233,7 @@ body.mode-all .top nav a{opacity:.7}body.mode-all .top nav a.act,body.mode-all .
 /* первый экран: тонированный градиент — спокойно под текстом, ярче к правому нижнему углу */
 .slide.intro .shade{background:linear-gradient(135deg,rgba(18,10,6,.95) 0%,rgba(18,10,6,.9) 38%,rgba(18,10,6,.55) 66%,rgba(18,10,6,.08) 100%)}
 .slide.intro .bg[style]{filter:blur(3px) saturate(.85) brightness(.75)}
-.slide .txt{min-width:0}.slide h2{font-size:clamp(2.2rem,4.4vw,4.4rem);overflow-wrap:anywhere;hyphens:auto}
+.slide .txt{min-width:0}.slide h2{font-size:clamp(2.2rem,4.4vw,4.4rem);overflow-wrap:normal;hyphens:none}
 .slide h2.long{font-size:clamp(1.9rem,3.5vw,3.5rem);overflow-wrap:normal;hyphens:none}
 .needle{bottom:auto;height:66px}
 /* рамка по размеру скрина: без белых полос по бокам */
