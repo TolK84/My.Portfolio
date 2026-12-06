@@ -7,12 +7,18 @@
 <meta name="description" content="Anatoliy Karpetchenko: Product Builder. BI-аналитика, автоматизация, фулл-стек разработка и AI-инженерия.">
 <meta name="theme-color" content="#160d08">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=0.3.12">
+<link rel="stylesheet" href="assets/style.css?v=0.3.13">
 </head>
 <body class="mode-hero">
 <header class="top">
   <a class="brand" href="#top"><i></i><span data-owner></span></a>
-  <nav><a href="#top" data-mode="hero">Портфолио</a><a href="#all" data-mode="all">Все проекты</a></nav>
+  <div class="topr">
+    <nav><a href="#top" data-mode="hero">Портфолио</a><a href="#all" data-mode="all">Все проекты</a></nav>
+    <div class="player" role="group" aria-label="Автопроигрыш">
+      <button id="pl-toggle" type="button" aria-label="Воспроизвести" title="Автопроигрыш (пробел)"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+      <button id="pl-stop" type="button" aria-label="Стоп" title="Стоп"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/></svg></button>
+    </div>
+  </div>
 </header>
 
 <section class="hero" id="top" aria-label="Проекты">
@@ -61,7 +67,7 @@
   <article id="modal-body"></article>
   <button class="close" id="close" aria-label="Закрыть">×</button>
 </dialog>
-<script src="data/projects.js?v=0.3.12"></script>
-<script src="assets/app.js?v=0.3.12"></script>
+<script src="data/projects.js?v=0.3.13"></script>
+<script src="assets/app.js?v=0.3.13"></script>
 </body>
 </html>

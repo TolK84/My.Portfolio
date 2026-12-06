@@ -203,6 +203,44 @@
   }
   dial.addEventListener("pointerup", endDrag); dial.addEventListener("pointercancel", endDrag);
 
+  // ---------- автопроигрыш: интро, затем проекты по порядку до конца ----------
+  var steps = [{ c: 0, j: 0 }];
+  for (var cc = 1; cc < NCH; cc++) for (var jj = 0; jj < CH[cc].L; jj++) steps.push({ c: cc, j: jj });
+  function dwell(s) { var n = s.c ? CH[s.c].list[s.j].summary.length : sl[0].querySelector(".story").textContent.length; return Math.max(6000, 3000 + n * 40); }
+  var play = { on: false, paused: false, si: 0, el: 0, dur: 0, t0: 0, iv: 0, wl: null }, btnP = $("#pl-toggle"), tl = $("#timer");
+  function here() { var c = curC, j = c ? mod(idx[c], CH[c].L) : 0; for (var i = 0; i < steps.length; i++) if (steps[i].c === c && steps[i].j === j) return i; return 0; }
+  function begin(si) { play.si = si; play.el = 0; play.dur = dwell(steps[si]); tl.style.width = "0%"; }
+  function showStep(si) {
+    var s = steps[si];
+    if (s.c !== curC) goC(s.c, s.c > curC ? 1 : -1);
+    else if (s.c) { var d = s.j - mod(idx[s.c], CH[s.c].L); if (d) goP(s.c, d); }
+    begin(si);
+  }
+  function wake(on) {
+    try { if (on && navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { play.wl = l; }).catch(function () {}); else if (play.wl) { play.wl.release(); play.wl = null; } } catch (e) {}
+  }
+  function ui() { btnP.classList.toggle("on", play.on); btnP.setAttribute("aria-label", play.on ? "Пауза" : "Воспроизвести"); document.body.classList.toggle("pl-active", play.on || play.paused); }
+  function tickPlay() {
+    var n = performance.now(), dt = Math.min(250, n - play.t0); play.t0 = n;
+    var h = here(); if (h !== play.si) begin(h);                      // ручная навигация: отсчёт заново с нового места
+    play.el += dt; tl.style.width = Math.min(100, play.el / play.dur * 100) + "%";
+    if (play.el >= play.dur) { if (play.si >= steps.length - 1) endPlay(); else showStep(play.si + 1); }
+  }
+  function startPlay() {
+    if (play.on) return;
+    if (!play.paused) { var h = here(); if (h === steps.length - 1) showStep(0); else begin(h); }
+    play.on = true; play.paused = false; play.t0 = performance.now(); play.iv = setInterval(tickPlay, 100); wake(true); ui();
+  }
+  function pausePlay() { clearInterval(play.iv); play.on = false; play.paused = true; wake(false); ui(); }
+  function endPlay() { clearInterval(play.iv); play.on = false; play.paused = false; tl.style.width = "0%"; wake(false); ui(); }
+  function stopPlay(rewind) { var was = play.on || play.paused; endPlay(); if (rewind && was && curC) goC(0, -1); }
+  btnP.addEventListener("click", function () { play.on ? pausePlay() : startPlay(); });
+  $("#pl-stop").addEventListener("click", function () { stopPlay(true); });
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space" || document.body.classList.contains("mode-all") || document.querySelector("dialog[open]") || /INPUT|TEXTAREA|BUTTON|A/.test(document.activeElement.tagName)) return;
+    e.preventDefault(); play.on ? pausePlay() : startPlay();
+  });
+
   // ---------- каталог ----------
   var state = { cat: "Все", q: "", tag: "" }, shown = [];
   function render() {
@@ -255,7 +293,7 @@
   var om = location.hash.match(/^#open-(.+)$/); if (om) { var pp = P.filter(function (x) { return x.id === om[1]; })[0]; if (pp) openModal(pp); }
   function setMode() {
     var all = /^#all/.test(location.hash);
-    document.body.classList.toggle("mode-all", all); document.body.classList.toggle("mode-hero", !all);
+    if (all) stopPlay(false); document.body.classList.toggle("mode-all", all); document.body.classList.toggle("mode-hero", !all);
     document.querySelectorAll(".top nav a").forEach(function (x) { x.classList.toggle("act", (x.dataset.mode === "all") === all); });
     if (all) scrollTo(0, 0); else { resize(); sizeDrum(); }
   }
